@@ -1,4 +1,4 @@
-// script.js – handles form validation, UI states, and Supabase API integration
+// script.js – improved handling for the "Get Free Consultation" button and validation
 
 // Publishable Supabase key (public – safe to expose in client code)
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_b90O2oQenZ04Cc0bDldw5A_49W2Bmln";
@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const submitBtn = document.getElementById('submitBtn');
   const statusEl = document.getElementById('formStatus');
 
-  // Helper to show/hide error messages
+  // Helper: display or hide an error message for a field
   const setError = (input, message) => {
     const errorEl = input.parentElement.querySelector('.error-msg');
     if (errorEl) {
@@ -21,21 +21,17 @@ document.addEventListener('DOMContentLoaded', () => {
     input.classList.toggle('invalid', !!message);
   };
 
-  // Validation rules matching the Supabase constraints
+  // Validation functions that return an empty string on success or an error message
   const validators = {
     fullName: val => val.trim() ? '' : 'Full name is required.',
-    mobileNumber: val => {
-      const pattern = /^[6-9]\d{9}$/;
-      return pattern.test(val) ? '' : 'Enter a valid 10‑digit Indian mobile number.';
-    },
+    mobileNumber: val => /^[6-9]\d{9}$/.test(val) ? '' : 'Enter a valid 10‑digit Indian mobile number.',
     age: val => {
-      const ageNum = Number(val);
-      return ageNum >= 18 && ageNum <= 100 ? '' : 'Age must be between 18 and 100.';
+      const n = Number(val);
+      return n >= 18 && n <= 100 ? '' : 'Age must be between 18 and 100.';
     },
     email: val => {
       if (!val) return '';
-      const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-      return emailPattern.test(val) ? '' : 'Enter a valid email address.';
+      return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val) ? '' : 'Enter a valid email address.';
     },
     interests: () => {
       const checked = form.querySelectorAll('input[name="interests"]:checked');
@@ -43,36 +39,41 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     consent: () => {
       const consent = form.querySelector('#consent');
-      return consent.checked ? '' : 'You must agree before submitting.';
+      return consent && consent.checked ? '' : 'You must agree before submitting.';
     }
   };
 
-  // Inline validation on blur
-  Object.keys(validators).forEach(name => {
+  // Run validation for a given field name (or special cases interests/consent)
+  const validate = name => {
+    const input = form.elements[name];
+    let message = '';
+    if (input) {
+      // Regular input field
+      const validator = validators[name];
+      if (validator) message = validator(input.value);
+    } else if (validators[name]) {
+      // interests or consent – no direct form element
+      message = validators[name]();
+    }
+    if (input) setError(input, message);
+    return !message;
+  };
+
+  // Attach simple blur validation for text/number inputs
+  ['fullName', 'mobileNumber', 'age', 'email'].forEach(name => {
     const el = form.elements[name];
     if (el) {
-      el.addEventListener('blur', () => validators[name](el.value) && setError(el, validators[name](el.value)));
+      el.addEventListener('blur', () => validate(name));
     }
   });
 
-  // Form submit handler
-  form.addEventListener('submit', async (e) => {
+  // Form submission
+  form.addEventListener('submit', async e => {
     e.preventDefault();
 
-    // Run all validators
-    let allValid = true;
-    for (const name of Object.keys(validators)) {
-      const input = form.elements[name];
-      if (input) {
-        const message = validators[name](input.value);
-        setError(input, message);
-        if (message) allValid = false;
-      } else if (name === 'interests' || name === 'consent') {
-        // Handled specially inside validator
-        const message = validators[name]();
-        if (message) allValid = false;
-      }
-    }
+    // Validate all fields
+    const fieldsToCheck = ['fullName', 'mobileNumber', 'age', 'email', 'interests', 'consent'];
+    const allValid = fieldsToCheck.every(validate);
 
     if (!allValid) {
       statusEl.textContent = 'Please fix the errors above.';
@@ -80,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // Disable button to prevent duplicate submissions
+    // Disable button to avoid duplicate clicks
     submitBtn.disabled = true;
     submitBtn.textContent = 'Submitting…';
     statusEl.textContent = '';
@@ -92,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
       age: Number(form.age.value),
       interests: Array.from(form.querySelectorAll('input[name="interests"]:checked')).map(cb => cb.value),
       consent: true,
-      // Optional fields – include only if non‑empty
+      // optional fields – add only if they have a value
       ...(form.email.value.trim() && { email: form.email.value.trim() }),
       ...(form.city.value.trim() && { city: form.city.value.trim() }),
       ...(form.monthlyBudget.value && { monthly_budget: form.monthlyBudget.value }),
@@ -112,22 +113,17 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       if (response.status === 201) {
-        // Success – Supabase returns an empty body for inserts
         statusEl.textContent = 'Thank You! Your request has been submitted successfully. Our team will contact you soon.';
         statusEl.className = 'status-message success';
         form.reset();
       } else {
-        // Try to extract Supabase's JSON error
-        let errorInfo = '';
-        try {
-          const errJson = await response.json();
-          errorInfo = errJson.message || errJson.error || JSON.stringify(errJson);
-        } catch (_) { /* ignore parsing errors */ }
-        statusEl.textContent = `We couldn't submit your request right now. ${errorInfo ? '(' + errorInfo + ')' : ''}`;
+        let errMsg = '';
+        try { const err = await response.json(); errMsg = err.message || JSON.stringify(err); } catch (_) {}
+        statusEl.textContent = `We couldn't submit your request right now. ${errMsg}`;
         statusEl.className = 'status-message error';
       }
-    } catch (networkErr) {
-      console.error('Network error:', networkErr);
+    } catch (netErr) {
+      console.error('Network error:', netErr);
       statusEl.textContent = "We couldn't submit your request right now. Please try again in a moment.";
       statusEl.className = 'status-message error';
     } finally {
