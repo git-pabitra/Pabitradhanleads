@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financial Services Lead Generation</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Plan Your Financial Future With Confidence</h1>
+      <p class="subheading">Get personalized guidance for Mutual Funds, Health Insurance, Life Insurance and Term Insurance.</p>
+      <a href="#lead-form-section" id="cta-hero" class="cta-btn">Get Started</a>
+      <p class="secondary-text">Fill out the form and our advisor will contact you.</p>
+    </div>
+    <div class="hero-visual">
+      <!-- Replace with a professional finance‑related illustration -->
+        <div class="hero-visual-placeholder">Financial illustration placeholder</div>
+    </div>
+  </section>
+
+  <!-- Services / Interests Section -->
+  <section class="services">
+    <h2>Our Services</h2>
+    <div class="cards">
+      <div class="card" data-service="Mutual Fund">
+        
+        <h3>Mutual Fund</h3>
+        <ul>
+          <li>SIP</li>
+          <li>Long‑term wealth creation</li>
+          <li>Investment planning</li>
+        </ul>
+      </div>
+      <div class="card" data-service="Health Insurance">
+        
+        <h3>Health Insurance</h3>
+        <ul>
+          <li>Family health protection</li>
+          <li>Medical expense coverage</li>
+        </ul>
+      </div>
+      <div class="card" data-service="Life Insurance">
+        
+        <h3>Life Insurance</h3>
+        <ul>
+          <li>Financial protection</li>
+          <li>Family security</li>
+        </ul>
+      </div>
+      <div class="card" data-service="Term Insurance">
+        
+        <h3>Term Insurance</h3>
+        <ul>
+          <li>Life protection</li>
+          <li>Income protection for family</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lead Generation Form -->
+  <section class="lead-form" id="lead-form-section">
+    <h2>Get Your Free Consultation</h2>
+    <form id="leadForm" novalidate>
+      <!-- Basic Information -->
+      <div class="form-group">
+        <label for="fullName">Full Name <span class="required">*</span></label>
+        <input type="text" id="fullName" name="fullName" required />
+        <small class="error-msg"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="mobileNumber">Mobile Number <span class="required">*</span></label>
+        <input type="tel" id="mobileNumber" name="mobileNumber" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10‑digit Indian number" />
+        <small class="error-msg"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="age">Age <span class="required">*</span></label>
+        <input type="number" id="age" name="age" min="18" max="100" required />
+        <small class="error-msg"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="optional" />
+        <small class="error-msg"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="city">City</label>
+        <input type="text" id="city" name="city" placeholder="optional" />
+        <small class="error-msg"></small>
+      </div>
+
+      <!-- Interests -->
+      <div class="form-group interests-group">
+        <p>What are you interested in? <span class="required">*</span></p>
+        <div class="interest-cards">
+          <label class="interest-card"><input type="checkbox" name="interests" value="Mutual Fund" /> Mutual Fund</label>
+          <label class="interest-card"><input type="checkbox" name="interests" value="Health Insurance" /> Health Insurance</label>
+          <label class="interest-card"><input type="checkbox" name="interests" value="Life Insurance" /> Life Insurance</label>
+          <label class="interest-card"><input type="checkbox" name="interests" value="Term Insurance" /> Term Insurance</label>
+          <label class="interest-card"><input type="checkbox" name="interests" value="Financial Planning" /> Financial Planning</label>
+          <label class="interest-card"><input type="checkbox" name="interests" value="Portfolio Review" /> Portfolio Review</label>
+          <label class="interest-card"><input type="checkbox" name="interests" value="Other" /> Other</label>
+        </div>
+        <small class="error-msg"></small>
+      </div>
+
+      <!-- Monthly Investment -->
+      <div class="form-group">
+        <label>Approx. monthly investment / budget (optional)</label>
+        <select name="monthlyBudget" id="monthlyBudget">
+          <option value="">Select…</option>
+          <option value="<1000">Below ₹1,000</option>
+          <option value="1000-5000">₹1,000 – ₹5,000</option>
+          <option value="5000-10000">₹5,000 – ₹10,000</option>
+          <option value="10000-25000">₹10,000 – ₹25,000</option>
+          <option value=">25000">₹25,000+</option>
+        </select>
+        <small class="error-msg"></small>
+      </div>
+
+      <!-- Preferred Contact Method -->
+      <div class="form-group">
+        <label>Preferred Contact Method</label>
+        <div class="radio-group">
+          <label><input type="radio" name="contactMethod" value="Phone Call" checked /> Phone Call</label>
+          <label><input type="radio" name="contactMethod" value="WhatsApp" /> WhatsApp</label>
+          <label><input type="radio" name="contactMethod" value="Either" /> Either</label>
+        </div>
+      </div>
+
+      <!-- Preferred Contact Time -->
+      <div class="form-group">
+        <label>Preferred Contact Time</label>
+        <div class="radio-group">
+          <label><input type="radio" name="contactTime" value="Morning" /> Morning</label>
+          <label><input type="radio" name="contactTime" value="Afternoon" /> Afternoon</label>
+          <label><input type="radio" name="contactTime" value="Evening" /> Evening</label>
+          <label><input type="radio" name="contactTime" value="Anytime" checked /> Anytime</label>
+        </div>
+      </div>
+
+      <!-- Consent -->
+      <div class="form-group consent-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="consent" name="consent" required />
+          I agree to be contacted regarding the services selected above and confirm that the information provided by me is accurate.
+        </label>
+        <small class="error-msg"></small>
+        <p class="legal-links">
+          <a href="#" target="_blank">Privacy Policy</a> | <a href="#" target="_blank">Terms &amp; Conditions</a>
+        </p>
+      </div>
+
+      <button type="submit" class="cta-btn" id="submitBtn">Get Free Consultation</button>
+      <div id="formStatus" class="status-message" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
